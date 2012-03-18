@@ -1,9 +1,12 @@
 #pragma once
 
-#include <memory>
+#include "boost/shared_ptr.hpp"
+#include "boost/bind.hpp"
+#include "boost/function.hpp"
 
 #include "audio/emyl.h"
-#include "gameframework/tools/particleemitter.h"
+#include "tools/particleemitter.h"
+
 #include "tilemapcharacter.h"
 
 class World;
@@ -17,12 +20,20 @@ public:
 	static bool loaded();
 	static void unload();
 	void reset();
+
+	bool failed() { return m_failed; }
+
+	boost::function<void()> hasFailed;
+	boost::function<void()> hasJumped;
+	boost::function<void()> hasAirJumped;
+	boost::function<void()> hasDashed;
+
 private:
 
-	static std::shared_ptr<SpriteAnimData> s_sprData;
-	static std::unique_ptr<emyl::sound> s_sndHdl;
-	static std::unique_ptr<ParticleEmitter> s_runEmitter;
-	static std::unique_ptr<ParticleEmitter> s_airJumpEmitter;
+	static boost::shared_ptr<SpriteAnimData> s_sprData;
+	static boost::shared_ptr<emyl::sound> s_sndHdl;
+	static boost::shared_ptr<ParticleEmitter> s_runEmitter;
+	static boost::shared_ptr<ParticleEmitter> s_airJumpEmitter;
 	static ALuint s_sndJump;
 	static ALuint s_sndAirJump;
 	static ALuint s_sndDash;
@@ -31,11 +42,18 @@ private:
 	bool m_init;
 	bool m_grounded;
 	bool m_dashing;
+	bool m_almostFail;
+	bool m_failed;
+	bool m_groundedDash;
+
 	int m_airJumpLeft;
+	float m_almostFailTime;
+	float m_groundedTime;
 	float m_jumpTimeLeft;
 	float m_dashTimeLeft;
-	std::unique_ptr<ParticleEmitter> m_runEmitter;
-	std::unique_ptr<ParticleEmitter> m_airJumpEmitter;
+
+	boost::shared_ptr<ParticleEmitter> m_runEmitter;
+	boost::shared_ptr<ParticleEmitter> m_airJumpEmitter;
 
 protected:
 
