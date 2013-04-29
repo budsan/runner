@@ -1,11 +1,11 @@
 #pragma once
 
 #include "graphics/spriteanim.h"
-#include "math/vec2.h"
+#include "math/algebra3.h"
 
 #include "tilemap.h"
 
-class TilemapCharacter : public SpriteAnim
+class TilemapCharacter : public Guy::SpriteAnim
 {
 public:
 	TilemapCharacter(Tilemap &m_parent);
