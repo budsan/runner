@@ -1,9 +1,9 @@
 #include "runner.h"
 
 #include "guyframework/environment.h"
-#include "guyframework/log.h"
+#include "guyframework/debug.h"
 
-#include <boost/bind.hpp>
+#include <functional>
 #include <sstream>
 #include <ctime>
 
@@ -76,9 +76,9 @@ void Runner::load()
 	scoreText.setColor(Guy::rgba(1,1,1,1));
 	scoreText.clampedPos() = math::vec2f(0.5f, 0.925f);
 
-	player.hasJumped = boost::bind(&Runner::playerHasJumped, this);
-	player.hasAirJumped = boost::bind(&Runner::playerHasAirJumped, this);
-	player.hasDashed = boost::bind(&Runner::playerHasDashed, this);
+	player.hasJumped = std::bind(&Runner::playerHasJumped, this);
+	player.hasAirJumped = std::bind(&Runner::playerHasAirJumped, this);
+	player.hasDashed = std::bind(&Runner::playerHasDashed, this);
 
 	music.load_mem("data/sound/gamemusic.ogg");
 	music.set_source();
@@ -94,7 +94,7 @@ void Runner::unload()
 
 }
 
-void Runner::update(float deltaTime)
+void Runner::update(double deltaTime)
 {
 	frames.update(deltaTime);
 
@@ -134,7 +134,7 @@ void Runner::update(float deltaTime)
 	{
 		if (countdown >= -1)
 		{
-			static char * readyStrings[] = { "GO FOR IT!!! :D", "One!!!", "Two!!", "Three!" };
+			static const char* readyStrings[] = { "GO FOR IT!!! :D", "One!!!", "Two!!", "Three!" };
 			int select = (int) floor(countdown);
 			countdown -= deltaTime * 2;
 
@@ -213,7 +213,7 @@ void Runner::draw()
 	glLoadMatrixf(camera.viewMatrix().v);
 
 	{
-		math::bbox2f frustrum = camera.getBounding();
+		math::bbox2d frustrum = camera.getBounding();
 		backmap.draw(frustrum);
 	}
 
@@ -236,7 +236,7 @@ void Runner::draw()
 	if (!tutorial_playing) scoreText.draw();
 	middleText.draw();
 
-	if (linear.pos() > 0) screen.fillWithColor(Guy::rgba(0, 0, 0, linear.pos()));
+	if (linear.pos() > 0) screen.fillWithColor(Guy::rgba(0, 0, 0, static_cast<float>(linear.pos())));
 
 	frames.draw();
 }
@@ -253,11 +253,17 @@ void Runner::onLoseInputFocus()
 
 void Runner::onKeyUp(wchar_t unicode, Guy::Keyboard::Key key, Guy::Keyboard::Mod mods)
 {
-
+	(void) unicode;
+	(void) key;
+	(void) mods;
 }
 
 void Runner::onKeyDown(wchar_t unicode, Guy::Keyboard::Key key, Guy::Keyboard::Mod mods)
 {
+	(void) unicode;
+	(void) key;
+	(void) mods;
+
 	anyKeyDown = true;
 }
 
@@ -265,7 +271,7 @@ void Runner::startTutorial()
 {
 	player.reset();
 	tilemap.init(0);
-    backmap.init(std::time(0));
+	backmap.init(static_cast<int>(std::time(0)));
 
 	tutorial_playing = true;
 	tutorial_jumped = false;
